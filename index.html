@@ -513,7 +513,24 @@ function renderAll(){
 /* ============================================================
    顶栏按钮
    ============================================================ */
-$('#shareBtn').onclick = ()=> window.open('https://tenhouse-bbs.github.io/', '_blank');
+$('#shareBtn').onclick = ()=>{
+  // 打包一个分享内容，带着它打开天河论坛（论坛会直接弹出写帖框并填好）
+  const p = proj();
+  const files = p.files.filter(f=> f.type === 'file').map(relPath);
+  const text = '项目：' + p.name + '\n文件：' + (files.join('、') || '（空）') + '\n——来自天河开发者工作台';
+  const title = '分享项目：' + p.name;
+  let hash = '';
+  try{
+    const data = btoa(unescape(encodeURIComponent(JSON.stringify({ title: title, body: text }))));
+    hash = '#share=' + encodeURIComponent(data);
+  }catch(e){}
+  const url = 'https://tenhouse-bbs.github.io/' + hash;
+  // 用 <a> 点一下，手机浏览器才不会被拦窗口
+  const a = document.createElement('a');
+  a.href = url; a.target = '_blank'; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('已带着项目去论坛');
+};
 $('#undoBtn').onclick = ()=>{ try{ document.execCommand('undo'); }catch(e){} };
 $('#xyBtn').onclick = ()=> window.open('https://shan-ui721.github.io/Xiaoyu/', '_blank');
 $('#newProjBtn').onclick = ()=>{
