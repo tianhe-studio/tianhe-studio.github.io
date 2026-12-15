@@ -250,7 +250,6 @@ input,textarea,select{font:inherit;color:inherit}
   </main>
 </div>
 
-<input type="file" id="fileUp" multiple hidden>
 
 <!-- 模板 -->
 <div class="mask" id="mTpl">
@@ -313,14 +312,39 @@ input,textarea,select{font:inherit;color:inherit}
   <div class="modal">
     <div class="mhd"><h2>GitHub 登录</h2><button class="x" data-close>×</button></div>
     <div class="mbd">
-      <p>去 GitHub 生成一个 <b>read:user</b> 令牌，粘贴进来验证身份。</p>
-      <p style="margin-top:8px"><a id="ghLink" href="https://github.com/settings/tokens/new?scopes=read:user&description=%E5%A4%A9%E6%B2%B3%E5%BC%80%E5%8F%91%E8%80%85" target="_blank" rel="noopener" style="font-weight:800;color:var(--ink);border-bottom:2px solid var(--ink)">打开 GitHub 令牌页面 →</a></p>
+      <p>去 GitHub 生成一个令牌（<b>read:user</b> + <b>public_repo</b>，页面里已帮你勾好），粘贴进来验证身份。上传项目要用到 public_repo。</p>
+      <p style="margin-top:8px"><a id="ghLink" href="https://github.com/settings/tokens/new?scopes=read:user,public_repo&description=%E5%A4%A9%E6%B2%B3%E5%BC%80%E5%8F%91%E8%80%85" target="_blank" rel="noopener" style="font-weight:800;color:var(--ink);border-bottom:2px solid var(--ink)">打开 GitHub 令牌页面 →</a></p>
       <div class="fld" style="margin-top:14px"><label>GitHub 令牌</label>
         <input id="ghTok" type="password" placeholder="ghp_… 或 github_pat_…" autocomplete="off" spellcheck="false">
       </div>
       <div class="err" id="ghErr"></div>
     </div>
     <div class="mft"><button class="cancel" data-close>取消</button><button class="ok" id="ghDo">验证并登录</button></div>
+  </div>
+</div>
+
+<!-- 上传到 GitHub -->
+<div class="mask" id="mUp">
+  <div class="modal">
+    <div class="mhd"><h2>上传到 GitHub</h2><button class="x" data-close>×</button></div>
+    <div class="mbd">
+      <p>把当前项目传到 GitHub 仓库。</p>
+      <div class="fld" style="margin-top:14px"><label>上传到</label>
+        <select id="upOwner" style="width:100%;border:1.5px solid var(--line2);padding:11px 12px;background:#fff">
+          <option value="tianhe-studio">tianhe-studio（工作室）</option>
+          <option value="Shan-ui721">Shan-ui721（我）</option>
+        </select>
+      </div>
+      <div class="fld"><label>仓库名</label><input id="upRepo" maxlength="60" spellcheck="false"></div>
+      <div class="fld"><label>可见性</label>
+        <select id="upVis" style="width:100%;border:1.5px solid var(--line2);padding:11px 12px;background:#fff">
+          <option value="public">公开</option>
+          <option value="private">私有</option>
+        </select>
+      </div>
+      <div id="upOut"></div>
+    </div>
+    <div class="mft"><button class="cancel" data-close>取消</button><button class="ok" id="upDo">上传</button></div>
   </div>
 </div>
 
@@ -507,18 +531,88 @@ $('#modeBtn').onclick = ()=>{
   toast(modeOn ? '编程模式：开' : '编程模式：关');
 };
 
-/* 上传 */
-$('#uploadBtn').onclick = ()=> $('#fileUp').click();
-$('#fileUp').onchange = async e=>{
-  const fs = [...e.target.files];
-  for(const f of fs){
-    if(f.size > 512*1024){ toast('「' + f.name + '」超过 512KB，跳过'); continue; }
-    let text = '';
-    try{ text = await f.text(); }catch(err){}
-    proj().files.push({ id: uid('f'), name: f.name, type:'file', parent: curDir, content: text });
+/* 上传：把当前项目传到 GitHub 仓库 */
+function sanitizeRepo(s){
+  return String(s||'').trim().toLowerCase()
+    .replace(/[^a-z0-9._-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60) || 'tianhe-project';
+}
+function relPath(f){
+  const parts = [f.name]; let p = f.parent;
+  while(p){ const pf = fileById(p); if(!pf) break; parts.unshift(pf.name); p = pf.parent; }
+  return parts.join('/');
+}
+function b64utf8(str){
+  return btoa(unescape(encodeURIComponent(str)));
+}
+async function ghApi(path, method, body){
+  const tok = ST.gh && ST.gh.token;
+  const r = await fetch('https://api.github.com' + path, {
+    method: method || 'GET',
+    headers: { 'Authorization': 'Bearer ' + tok, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if(r.status === 204) return null;
+  const t = await r.text();
+  if(!r.ok){
+    let m = '';
+    try{ m = JSON.parse(t).message || ''; }catch(e){}
+    const e = new Error((r.status === 403 ? '令牌权限不够（要勾 public_repo）' : 'GitHub ' + r.status) + (m ? '：' + m : ''));
+    e.code = r.status;
+    throw e;
   }
-  e.target.value = ''; save(); renderTree();
-  toast('已上传 ' + fs.length + ' 个文件');
+  return t ? JSON.parse(t) : null;
+}
+
+$('#uploadBtn').onclick = ()=>{
+  if(!(ST.gh && ST.gh.token)){ toast('先登录 GitHub 才能上传'); $('#ghTok').value=''; $('#ghErr').textContent=''; $('#mGh').classList.add('on'); return; }
+  $('#upRepo').value = sanitizeRepo(proj().name);
+  $('#upOut').innerHTML = '';
+  $('#mUp').classList.add('on');
+};
+
+$('#upDo').onclick = async ()=>{
+  const owner = $('#upOwner').value;
+  const repo = sanitizeRepo($('#upRepo').value);
+  const vis = $('#upVis').value;
+  const out = $('#upOut');
+  const btn = $('#upDo');
+  const p = proj();
+  const files = p.files.filter(f=> f.type === 'file');
+  if(!files.length){ out.innerHTML = '<div class="err">工作区是空的，没东西可传。</div>'; return; }
+  btn.disabled = true; btn.textContent = '上传中…';
+  out.innerHTML = '';
+  try{
+    // 1) 仓库不存在就新建
+    let existed = true;
+    try{ await ghApi('/repos/' + owner + '/' + repo); }
+    catch(e){ if(e.code === 404) existed = false; else throw e; }
+    if(!existed){
+      const payload = { name: repo, description: '由天河开发者上传：' + p.name, 'private': vis === 'private' };
+      const isMe = ST.gh && ST.gh.login && owner.toLowerCase() === ST.gh.login.toLowerCase();
+      await ghApi(isMe ? '/user/repos' : '/orgs/' + owner + '/repos', 'POST', payload);
+    }
+    // 2) 逐个文件写进去
+    let done = 0;
+    for(const f of files){
+      const path = relPath(f);
+      let sha = null;
+      try{ const cur = await ghApi('/repos/' + owner + '/' + repo + '/contents/' + path.split('/').map(encodeURIComponent).join('/')); sha = cur && cur.sha; }
+      catch(e){ if(e.code !== 404) throw e; }
+      const payload = { message: '天河开发者：上传 ' + f.name, content: b64utf8(f.content || '') };
+      if(sha) payload.sha = sha;
+      await ghApi('/repos/' + owner + '/' + repo + '/contents/' + path.split('/').map(encodeURIComponent).join('/'), 'PUT', payload);
+      done++;
+      out.innerHTML = '<p>' + done + ' / ' + files.length + ' 个文件…</p>';
+    }
+    p.repo = owner + '/' + repo;
+    save();
+    out.innerHTML = '<div class="okmsg">✓ 已上传到 GitHub：<a href="https://github.com/' + owner + '/' + repo + '" target="_blank" rel="noopener" style="color:var(--ink);text-decoration:underline">' + owner + '/' + repo + '</a></div>';
+    toast('已上传 ' + done + ' 个文件到 GitHub');
+  }catch(e){
+    out.innerHTML = '<div class="err">上传失败：' + esc(e.message || e) + '</div>';
+  }finally{
+    btn.disabled = false; btn.textContent = '上传';
+  }
 };
 
 /* ============================================================
