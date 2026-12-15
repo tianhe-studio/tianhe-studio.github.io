@@ -212,7 +212,7 @@ input,textarea,select{font:inherit;color:inherit}
   </div>
   <div class="grp">
     <button class="tb" id="xyBtn">小语 xiaoyu<span class="caret">▾</span></button>
-    <div class="brand"><b>天河</b><span>开发者</span><small>TIAN HE</small></div>
+    <div class="brand"><b>天河</b><small>TIAN HE</small><span>开发者</span></div>
     <button class="tb gh" id="ghBtn">GitHub 登录</button>
   </div>
 </header>
@@ -241,7 +241,7 @@ input,textarea,select{font:inherit;color:inherit}
 
     <footer class="tools">
       <button class="tool" data-tool="sign">+ 签名</button>
-      <button class="tool" data-tool="code">+ 代码<small>.java .py .js</small></button>
+      <button class="tool" data-tool="code">+ 代码<small>.java .py .js .c</small></button>
       <button class="tool" data-tool="file">+ 文件</button>
       <button class="tool" data-tool="dir">+ 文件夹</button>
       <button class="tool primary" data-tool="pack">打包</button>
@@ -271,6 +271,7 @@ input,textarea,select{font:inherit;color:inherit}
           <option value="java">.java</option>
           <option value="py">.py</option>
           <option value="js">.js</option>
+          <option value="c">.c</option>
         </select>
       </div>
       <div class="fld"><label>文件名</label><input id="codeName" placeholder="比如 Hello" maxlength="40"></div>
@@ -556,7 +557,8 @@ $('#codeOk').onclick = ()=>{
   const starter = {
     java: 'public class ' + cls + ' {\n    public static void main(String[] args) {\n        System.out.println("天河开发者");\n    }\n}\n',
     py: '# ' + name + '\nprint("天河开发者")\n',
-    js: '// ' + name + '\nconsole.log("天河开发者");\n'
+    js: '// ' + name + '\nconsole.log("天河开发者");\n',
+    c: '#include <stdio.h>\n\nint main(void) {\n    printf("天河开发者\\n");\n    return 0;\n}\n'
   }[ty] || '';
   const id = uid('f');
   proj().files.push({ id, name, type:'file', parent: curDir, content: starter });
