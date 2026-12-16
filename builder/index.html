@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>天河开发者 · 天河工作室</title>
+<meta name="theme-color" content="#15181d">
+<style>
+/* ============ 和天河论坛同一套设计系统：纯扁平 ============ */
+:root{
+  --ink:#14171c;
+  --ink2:#3d434e;
+  --muted:#7b8494;
+  --line:#e6e8ec;
+  --line2:#d5d9df;
+  --bg:#f4f5f7;
+  --card:#ffffff;
+  --side:#15181d;
+  --side2:#1f242b;
+  --r:2px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--ink);
+  font-size:14px;line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;min-height:100vh;
+}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input,textarea,select{font:inherit;color:inherit}
+
+/* ============ 顶栏 ============ */
+.top{
+  position:sticky;top:0;z-index:20;background:var(--card);
+  border-bottom:1px solid var(--line);
+  padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+}
+.grp{display:flex;align-items:center;gap:2px}
+.grp.mid{margin:0 auto}
+.tb{
+  padding:8px 12px;font-size:13px;font-weight:700;color:var(--ink2);
+  border:1.5px solid transparent;white-space:nowrap;
+}
+.tb:hover{background:#f0f2f5;border-color:var(--line2)}
+.tb.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tb kbd{font-family:inherit;font-size:11px;font-weight:600;color:var(--muted);margin-left:3px}
+.tb .caret{color:var(--muted);font-size:11px;margin-left:4px}
+.brand{display:flex;align-items:baseline;gap:6px;padding:0 8px;white-space:nowrap}
+.brand b{font-size:18px;font-weight:800;letter-spacing:.5px}
+.brand span{font-size:13px;color:var(--ink2);font-weight:700}
+.brand small{font-size:10px;color:var(--muted);letter-spacing:1.5px}
+.gh{background:var(--side);color:#fff;border-color:var(--side)}
+.gh:hover{background:#000;border-color:#000}
+.gh img{width:18px;height:18px;display:block}
+.gh-on{display:flex;align-items:center;gap:6px}
+
+/* ============ 主体 ============ */
+.app{flex:1;display:flex;min-height:0}
+
+/* 左侧：项目列表 */
+.side{width:210px;flex:0 0 210px;background:var(--side);color:#fff;display:flex;flex-direction:column}
+.side-brand{padding:18px 18px 10px;display:flex;align-items:center;gap:8px}
+.side-brand h1{font-size:13px;font-weight:800;letter-spacing:1px}
+.side-brand .arr{font-size:11px;color:#8a94a5}
+.nav{flex:1;overflow-y:auto;padding:6px 0}
+.nav::-webkit-scrollbar{width:0}
+.proj{
+  display:flex;align-items:center;gap:8px;width:100%;
+  padding:12px 18px;font-size:13.5px;font-weight:650;color:#c8d0dd;text-align:left;
+}
+.proj:hover{background:var(--side2);color:#fff}
+.proj.on{background:#fff;color:var(--ink)}
+.proj .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.proj .x{font-size:14px;color:#6d7788;padding:0 2px;line-height:1}
+.proj .x:hover{color:#fff}
+.proj.on .x{color:var(--muted)}
+.proj.on .x:hover{color:#000}
+.proj-add{padding:12px 18px;font-size:12px;color:#6d7788}
+
+/* 主区 */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.wsbar{
+  padding:12px 20px;display:flex;align-items:baseline;gap:10px;
+  border-bottom:1px solid var(--line);background:var(--card);
+}
+.wsbar b{font-size:14px;font-weight:800}
+.wsbar span{font-size:12px;color:var(--muted)}
+
+.cols{flex:1;display:flex;min-height:0}
+.tree{
+  width:250px;flex:0 0 250px;background:var(--card);
+  border-right:1px solid var(--line);padding:10px 0;overflow:auto;
+}
+.node{
+  display:flex;align-items:center;gap:7px;padding:8px 14px;
+  font-size:13px;cursor:pointer;white-space:nowrap;user-select:none;color:var(--ink2);
+}
+.node:hover{background:#f0f2f5}
+.node.on{background:var(--ink);color:#fff}
+.node .ic{width:14px;flex:0 0 14px;font-size:11px;text-align:center;color:var(--muted)}
+.node.on .ic{color:#c8d0dd}
+.node .nm{overflow:hidden;text-overflow:ellipsis}
+.tree .empty{padding:20px 16px;color:var(--muted);font-size:12.5px;line-height:1.9}
+
+.editor{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--card)}
+.edhd{
+  padding:10px 16px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);
+}
+.edhd b{font-size:13px;font-weight:800;color:var(--ink)}
+.edhd .lg{margin-left:auto;font-size:10.5px;letter-spacing:1px;font-weight:800;color:var(--muted)}
+#code{
+  flex:1;width:100%;border:0;outline:0;resize:none;
+  padding:14px 16px;background:#fff;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:13px;line-height:1.7;
+}
+
+/* 底部工具栏 */
+.tools{
+  display:flex;flex-wrap:wrap;background:var(--card);
+  border-top:1px solid var(--line);
+}
+.tools .tool{
+  flex:1 1 auto;padding:14px 16px;font-size:13px;font-weight:800;color:var(--ink);
+  border-right:1px solid var(--line);white-space:nowrap;
+}
+.tools .tool:last-child{border-right:0}
+.tools .tool:hover{background:#f0f2f5}
+.tools .tool small{display:block;font-size:10.5px;color:var(--muted);font-weight:600;letter-spacing:.5px}
+.tools .tool.primary{background:var(--ink);color:#fff}
+.tools .tool.primary:hover{background:#000}
+
+/* ============ 弹窗（和论坛一套） ============ */
+.mask{
+  position:fixed;inset:0;background:rgba(15,18,23,.55);z-index:60;
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.mask.on{display:flex}
+.modal{background:#fff;width:100%;max-width:460px;max-height:90vh;overflow:auto;border:1px solid var(--ink)}
+.mhd{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center}
+.mhd h2{font-size:15px;font-weight:800}
+.mhd .x{margin-left:auto;font-size:20px;color:var(--muted);line-height:1;padding:0 4px}
+.mhd .x:hover{color:var(--ink)}
+.mbd{padding:20px 22px}
+.mbd p{font-size:13px;line-height:1.85;color:var(--ink2)}
+.fld{margin-bottom:16px}
+.fld label{display:block;font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.6px;margin-bottom:7px;text-transform:uppercase}
+.fld input{width:100%;border:1.5px solid var(--line2);padding:11px 12px;font-size:14px;outline:0;background:#fff}
+.fld input:focus{border-color:var(--ink)}
+.mft{padding:14px 22px 20px;display:flex;gap:10px;align-items:center}
+.mft .cancel{font-size:12.5px;font-weight:700;color:var(--muted);padding:9px 16px}
+.mft .cancel:hover{color:var(--ink)}
+.mft .ok{margin-left:auto;background:var(--ink);color:#fff;padding:11px 26px;font-size:13px;font-weight:800}
+.mft .ok:hover{background:#000}
+.mft .ok:disabled{background:#b8bfca;cursor:not-allowed}
+.err{color:#c0392b;font-size:12.5px;font-weight:700;line-height:1.8}
+.okmsg{color:#1f7a4f;font-size:13px;font-weight:700;line-height:1.8}
+
+/* 模板列表 */
+.tpl{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.tpl button{
+  text-align:left;padding:13px 14px;border:1px solid var(--line);font-size:13px;font-weight:800;
+  background:#fff;
+}
+.tpl button:hover{background:#f0f2f5;border-color:var(--line2)}
+.tpl small{display:block;font-weight:500;color:var(--muted);font-size:11.5px;margin-top:2px}
+
+/* 打包格式选择 */
+.pick{display:flex;gap:2px;flex-wrap:wrap;margin:14px 0}
+.pick button{padding:10px 16px;font-size:13px;font-weight:800;border:1.5px solid var(--line2);color:var(--ink2)}
+.pick button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* toast */
+.toast{
+  position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);
+  background:var(--ink);color:#fff;padding:11px 20px;font-size:13px;font-weight:600;
+  z-index:99;opacity:0;pointer-events:none;transition:all .22s;max-width:calc(100vw - 40px);
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:760px){
+  .top{padding:8px 10px;gap:6px}
+  .grp.mid{margin:0}
+  .tb{padding:7px 8px;font-size:12px}
+  .brand b{font-size:15px}
+  .brand small{display:none}
+  .side{width:120px;flex-basis:120px}
+  .side-brand{padding:12px 10px 6px}
+  .proj{padding:10px 10px;font-size:12px}
+  .tree{width:132px;flex-basis:132px}
+  .node{padding:7px 8px;font-size:12px}
+  .wsbar{padding:10px 12px}
+  .tools .tool{padding:11px 10px;font-size:12px;flex:1 1 33%}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ 顶栏 ============ -->
+<header class="top">
+  <div class="grp">
+    <button class="tb" id="shareBtn">分享到 bbs 论坛</button>
+    <button class="tb" id="uploadBtn">上传</button>
+    <button class="tb" id="undoBtn">撤销<kbd>Ctrl+Z</kbd></button>
+  </div>
+  <div class="grp mid">
+    <button class="tb" id="newProjBtn">开始新项目</button>
+    <button class="tb" id="modeBtn">&gt;_ 编程模式</button>
+  </div>
+  <div class="grp">
+    <button class="tb" id="xyBtn">小语 xiaoyu<span class="caret">▾</span></button>
+    <div class="brand"><b>天河</b><small>TIAN HE</small><span>开发者</span></div>
+    <button class="tb gh" id="ghBtn">GitHub 登录</button>
+  </div>
+</header>
+
+<!-- ============ 主体 ============ -->
+<div class="app">
+  <aside class="side">
+    <div class="side-brand"><span class="arr">▾</span><h1>项目列表</h1></div>
+    <nav class="nav" id="projList"></nav>
+  </aside>
+
+  <main class="main">
+    <div class="wsbar"><b>工作区</b><span>可调用小语</span></div>
+
+    <div class="cols">
+      <div class="tree" id="tree"></div>
+      <div class="editor">
+        <div class="edhd">
+          <b id="edName">未选择文件</b>
+          <span id="edPath"></span>
+          <span class="lg" id="edLang"></span>
+        </div>
+        <textarea id="code" spellcheck="false" placeholder="在左边点一个文件开始写代码…"></textarea>
+      </div>
+    </div>
+
+    <footer class="tools">
+      <button class="tool" data-tool="sign">+ 签名</button>
+      <button class="tool" data-tool="code">+ 代码<small>.java .py .js .c</small></button>
+      <button class="tool" data-tool="file">+ 文件</button>
+      <button class="tool" data-tool="dir">+ 文件夹</button>
+      <button class="tool primary" data-tool="pack">打包</button>
+      <button class="tool" data-tool="tpl">+ 模板</button>
+    </footer>
+  </main>
+</div>
+
+
+<!-- 模板 -->
+<div class="mask" id="mTpl">
+  <div class="modal">
+    <div class="mhd"><h2>模板</h2><button class="x" data-close>×</button></div>
+    <div class="mbd" id="tplList"></div>
+    <div class="mft"><button class="cancel" data-close>取消</button></div>
+  </div>
+</div>
+
+<!-- +代码 -->
+<div class="mask" id="mCode">
+  <div class="modal">
+    <div class="mhd"><h2>新建代码</h2><button class="x" data-close>×</button></div>
+    <div class="mbd">
+      <div class="fld"><label>类型</label>
+        <select id="codeType" style="width:100%;border:1.5px solid var(--line2);padding:11px 12px;background:#fff">
+          <option value="java">.java</option>
+          <option value="py">.py</option>
+          <option value="js">.js</option>
+          <option value="c">.c</option>
+        </select>
+      </div>
+      <div class="fld"><label>文件名</label><input id="codeName" placeholder="比如 Hello" maxlength="40"></div>
+      <div class="err" id="codeErr"></div>
+    </div>
+    <div class="mft"><button class="cancel" data-close>取消</button><button class="ok" id="codeOk">创建</button></div>
+  </div>
+</div>
+
+<!-- 签名 -->
+<div class="mask" id="mSign">
+  <div class="modal">
+    <div class="mhd"><h2>签名</h2><button class="x" data-close>×</button></div>
+    <div class="mbd" id="signBody"></div>
+    <div class="mft"><button class="cancel" data-close>关闭</button><button class="ok" id="signDo">生成签名</button></div>
+  </div>
+</div>
+
+<!-- 打包 -->
+<div class="mask" id="mPack">
+  <div class="modal">
+    <div class="mhd"><h2>打包</h2><button class="x" data-close>×</button></div>
+    <div class="mbd">
+      <p>打包成：</p>
+      <div class="pick" id="packExt">
+        <button data-ext=".apk" class="on">.apk</button>
+        <button data-ext=".mcaddon">.mcaddon</button>
+        <button data-ext=".mcpack">.mcpack</button>
+        <button data-ext=".exe">.exe</button>
+      </div>
+      <div id="packOut"></div>
+    </div>
+    <div class="mft"><button class="cancel" data-close>关闭</button><button class="ok" id="packDo">开始打包</button></div>
+  </div>
+</div>
+
+<!-- GitHub 登录 -->
+<div class="mask" id="mGh">
+  <div class="modal">
+    <div class="mhd"><h2>GitHub 登录</h2><button class="x" data-close>×</button></div>
+    <div class="mbd">
+      <p>去 GitHub 生成一个令牌（<b>read:user</b> + <b>public_repo</b>，页面里已帮你勾好），粘贴进来验证身份。上传项目要用到 public_repo。</p>
+      <p style="margin-top:8px"><a id="ghLink" href="https://github.com/settings/tokens/new?scopes=read:user,public_repo&description=%E5%A4%A9%E6%B2%B3%E5%BC%80%E5%8F%91%E8%80%85" target="_blank" rel="noopener" style="font-weight:800;color:var(--ink);border-bottom:2px solid var(--ink)">打开 GitHub 令牌页面 →</a></p>
+      <div class="fld" style="margin-top:14px"><label>GitHub 令牌</label>
+        <input id="ghTok" type="password" placeholder="ghp_… 或 github_pat_…" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="err" id="ghErr"></div>
+    </div>
+    <div class="mft"><button class="cancel" data-close>取消</button><button class="ok" id="ghDo">验证并登录</button></div>
+  </div>
+</div>
+
+<!-- 上传到 GitHub -->
+<div class="mask" id="mUp">
+  <div class="modal">
+    <div class="mhd"><h2>上传到 GitHub</h2><button class="x" data-close>×</button></div>
+    <div class="mbd">
+      <p>把当前项目传到 GitHub 仓库。</p>
+      <div class="fld" style="margin-top:14px"><label>上传到</label>
+        <select id="upOwner" style="width:100%;border:1.5px solid var(--line2);padding:11px 12px;background:#fff">
+          <option value="tianhe-studio">tianhe-studio（工作室）</option>
+          <option value="Shan-ui721">Shan-ui721（我）</option>
+        </select>
+      </div>
+      <div class="fld"><label>仓库名</label><input id="upRepo" maxlength="60" spellcheck="false"></div>
+      <div class="fld"><label>可见性</label>
+        <select id="upVis" style="width:100%;border:1.5px solid var(--line2);padding:11px 12px;background:#fff">
+          <option value="public">公开</option>
+          <option value="private">私有</option>
+        </select>
+      </div>
+      <div id="upOut"></div>
+    </div>
+    <div class="mft"><button class="cancel" data-close>取消</button><button class="ok" id="upDo">上传</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   数据
+   ============================================================ */
+const KEY = 'tianhe_dev_v1';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+function uid(p){ return p + Math.random().toString(36).slice(2, 9); }
+
+function seed(){
+  return {
+    cur: 'p1', signed: {}, gh: null,
+    projects: [{
+      id: 'p1', name: '我的第一个项目',
+      files: [
+        { id:'d1', name:'.apk', type:'dir', parent:null, open:true },
+        { id:'f1', name:'登录.java', type:'file', parent:'d1', content:
+          'public class Login {\n    // 登录\n    public static void main(String[] args) {\n        System.out.println("欢迎使用天河开发者");\n    }\n}\n' },
+        { id:'f2', name:'验身份.java', type:'file', parent:'d1', content:
+          'public class Verify {\n    // 验身份\n    static boolean check(String token) {\n        return token != null && !token.isEmpty();\n    }\n}\n' },
+        { id:'f3', name:'Main.java', type:'file', parent:'d1', content:
+          'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello 天河");\n    }\n}\n' },
+        { id:'f4', name:'config.json', type:'file', parent:'d1', content:
+          '{\n  "name": "我的第一个项目",\n  "version": "1.0.0"\n}\n' }
+      ]
+    }]
+  };
+}
+let ST;
+try{
+  const raw = localStorage.getItem(KEY);
+  ST = raw ? JSON.parse(raw) : seed();
+  if(!ST.projects || !ST.projects.length) ST = seed();
+  if(!ST.signed) ST.signed = {};
+}catch(e){ ST = seed(); }
+
+let selFile = null;
+let curDir  = null;
+let packExtNow = '.apk';
+let modeOn = false;
+
+function proj(){ return ST.projects.find(p=>p.id===ST.cur) || ST.projects[0]; }
+function fileById(id){ return proj().files.find(f=>f.id===id); }
+
+let saveTimer = null;
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
+
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=> t.classList.remove('on'), 1800);
+}
+function esc(s){
+  return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function extOf(n){ const i = n.lastIndexOf('.'); return i<0 ? '' : n.slice(i+1).toLowerCase(); }
+function langOf(n){
+  const e = extOf(n);
+  return ({java:'JAVA', py:'PYTHON', js:'JAVASCRIPT', json:'JSON', md:'MARKDOWN', xml:'XML',
+           html:'HTML', css:'CSS', txt:'TEXT', keystore:'签名'}[e] || e.toUpperCase());
+}
+
+/* ============================================================
+   项目列表
+   ============================================================ */
+function renderProjects(){
+  $('#projList').innerHTML = ST.projects.map(p=>`
+    <div class="proj ${p.id===ST.cur?'on':''}" data-pid="${p.id}">
+      <span class="nm">${esc(p.name)}</span>
+      <span class="x" data-pdel="${p.id}">×</span>
+    </div>`).join('');
+}
+$('#projList').addEventListener('click', e=>{
+  const del = e.target.closest('[data-pdel]');
+  if(del){
+    if(ST.projects.length <= 1){ toast('至少留一个项目'); return; }
+    if(!confirm('删除这个项目？')) return;
+    ST.projects = ST.projects.filter(p=>p.id!==del.dataset.pdel);
+    ST.cur = ST.projects[0].id; selFile = null; curDir = null;
+    save(); renderAll(); toast('项目已删除');
+    return;
+  }
+  const row = e.target.closest('[data-pid]');
+  if(row){ ST.cur = row.dataset.pid; selFile = null; curDir = null; save(); renderAll(); }
+});
+
+/* ============================================================
+   文件树
+   ============================================================ */
+function children(parent){
+  return proj().files.filter(f=> (f.parent||null) === (parent||null));
+}
+function renderTree(){
+  const box = $('#tree');
+  if(!proj().files.length){
+    box.innerHTML = '<div class="empty">工作区是空的<br>用下面 +代码 / +文件 / +模板 开始</div>';
+    return;
+  }
+  let h = '';
+  (function walk(parent, d){
+    children(parent).forEach(f=>{
+      const dir = f.type === 'dir';
+      h += `<div class="node ${f.id===selFile?'on':''}" data-fid="${f.id}" style="padding-left:${14+d*16}px">
+        <span class="ic">${dir ? (f.open?'▾':'▸') : '·'}</span>
+        <span class="nm">${esc(f.name)}</span>
+      </div>`;
+      if(dir && f.open) walk(f.id, d+1);
+    });
+  })(null, 0);
+  box.innerHTML = h;
+}
+$('#tree').addEventListener('click', e=>{
+  const row = e.target.closest('[data-fid]');
+  if(!row) return;
+  const f = fileById(row.dataset.fid);
+  if(!f) return;
+  if(f.type === 'dir'){ f.open = !f.open; curDir = f.id; save(); renderTree(); return; }
+  curDir = f.parent || null; selFile = f.id;
+  renderTree(); renderEditor();
+});
+
+/* ============================================================
+   编辑器
+   ============================================================ */
+function renderEditor(){
+  const f = selFile ? fileById(selFile) : null;
+  const ta = $('#code');
+  if(!f){
+    $('#edName').textContent = '未选择文件';
+    $('#edPath').textContent = '';
+    $('#edLang').textContent = '';
+    ta.value = ''; ta.disabled = true;
+    return;
+  }
+  ta.disabled = false;
+  $('#edName').textContent = f.name;
+  $('#edPath').textContent = pathOf(f);
+  $('#edLang').textContent = langOf(f.name);
+  if(ta.value !== f.content) ta.value = f.content || '';
+}
+function pathOf(f){
+  const parts = [f.name]; let p = f.parent;
+  while(p){ const pf = fileById(p); if(!pf) break; parts.unshift(pf.name); p = pf.parent; }
+  return parts.join(' / ');
+}
+let editTimer = null;
+$('#code').addEventListener('input', ()=>{
+  const f = selFile ? fileById(selFile) : null;
+  if(!f) return;
+  f.content = $('#code').value;
+  clearTimeout(editTimer); editTimer = setTimeout(save, 400);
+});
+
+function renderAll(){
+  renderProjects(); renderTree(); renderEditor();
+  document.title = proj().name + ' · 天河开发者';
+}
+
+/* ============================================================
+   顶栏按钮
+   ============================================================ */
+$('#shareBtn').onclick = ()=>{
+  // 打包一个分享内容，带着它打开天河论坛（论坛会直接弹出写帖框并填好）
+  const p = proj();
+  const files = p.files.filter(f=> f.type === 'file').map(relPath);
+  const text = '项目：' + p.name + '\n文件：' + (files.join('、') || '（空）') + '\n——来自天河开发者工作台';
+  const title = '分享项目：' + p.name;
+  let hash = '';
+  try{
+    const data = btoa(unescape(encodeURIComponent(JSON.stringify({ title: title, body: text }))));
+    hash = '#share=' + encodeURIComponent(data);
+  }catch(e){}
+  const url = 'https://tenhouse-bbs.github.io/' + hash;
+  // 用 <a> 点一下，手机浏览器才不会被拦窗口
+  const a = document.createElement('a');
+  a.href = url; a.target = '_blank'; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('已带着项目去论坛');
+};
+$('#undoBtn').onclick = ()=>{ try{ document.execCommand('undo'); }catch(e){} };
+$('#xyBtn').onclick = ()=> window.open('https://shan-ui721.github.io/Xiaoyu/', '_blank');
+$('#newProjBtn').onclick = ()=>{
+  const name = prompt('新项目名字', '新项目');
+  if(name === null) return;
+  const nm = (name || '新项目').trim().slice(0, 20) || '新项目';
+  const id = uid('p');
+  ST.projects.push({ id, name: nm, files: [] });
+  ST.cur = id; selFile = null; curDir = null;
+  save(); renderAll(); toast('已创建项目「' + nm + '」');
+};
+$('#modeBtn').onclick = ()=>{
+  modeOn = !modeOn;
+  $('#modeBtn').classList.toggle('on', modeOn);
+  toast(modeOn ? '编程模式：开' : '编程模式：关');
+};
+
+/* 上传：把当前项目传到 GitHub 仓库 */
+function sanitizeRepo(s){
+  return String(s||'').trim().toLowerCase()
+    .replace(/[^a-z0-9._-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60) || 'tianhe-project';
+}
+function relPath(f){
+  const parts = [f.name]; let p = f.parent;
+  while(p){ const pf = fileById(p); if(!pf) break; parts.unshift(pf.name); p = pf.parent; }
+  return parts.join('/');
+}
+function b64utf8(str){
+  return btoa(unescape(encodeURIComponent(str)));
+}
+async function ghApi(path, method, body){
+  const tok = ST.gh && ST.gh.token;
+  const r = await fetch('https://api.github.com' + path, {
+    method: method || 'GET',
+    headers: { 'Authorization': 'Bearer ' + tok, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if(r.status === 204) return null;
+  const t = await r.text();
+  if(!r.ok){
+    let m = '';
+    try{ m = JSON.parse(t).message || ''; }catch(e){}
+    const e = new Error((r.status === 403 ? '令牌权限不够（要勾 public_repo）' : 'GitHub ' + r.status) + (m ? '：' + m : ''));
+    e.code = r.status;
+    throw e;
+  }
+  return t ? JSON.parse(t) : null;
+}
+
+$('#uploadBtn').onclick = ()=>{
+  if(!(ST.gh && ST.gh.token)){ toast('先登录 GitHub 才能上传'); $('#ghTok').value=''; $('#ghErr').textContent=''; $('#mGh').classList.add('on'); return; }
+  $('#upRepo').value = sanitizeRepo(proj().name);
+  $('#upOut').innerHTML = '';
+  $('#mUp').classList.add('on');
+};
+
+$('#upDo').onclick = async ()=>{
+  const owner = $('#upOwner').value;
+  const repo = sanitizeRepo($('#upRepo').value);
+  const vis = $('#upVis').value;
+  const out = $('#upOut');
+  const btn = $('#upDo');
+  const p = proj();
+  const files = p.files.filter(f=> f.type === 'file');
+  if(!files.length){ out.innerHTML = '<div class="err">工作区是空的，没东西可传。</div>'; return; }
+  btn.disabled = true; btn.textContent = '上传中…';
+  out.innerHTML = '';
+  try{
+    // 1) 仓库不存在就新建
+    let existed = true;
+    try{ await ghApi('/repos/' + owner + '/' + repo); }
+    catch(e){ if(e.code === 404) existed = false; else throw e; }
+    if(!existed){
+      const payload = { name: repo, description: '由天河开发者上传：' + p.name, 'private': vis === 'private' };
+      const isMe = ST.gh && ST.gh.login && owner.toLowerCase() === ST.gh.login.toLowerCase();
+      await ghApi(isMe ? '/user/repos' : '/orgs/' + owner + '/repos', 'POST', payload);
+    }
+    // 2) 逐个文件写进去
+    let done = 0;
+    for(const f of files){
+      const path = relPath(f);
+      let sha = null;
+      try{ const cur = await ghApi('/repos/' + owner + '/' + repo + '/contents/' + path.split('/').map(encodeURIComponent).join('/')); sha = cur && cur.sha; }
+      catch(e){ if(e.code !== 404) throw e; }
+      const payload = { message: '天河开发者：上传 ' + f.name, content: b64utf8(f.content || '') };
+      if(sha) payload.sha = sha;
+      await ghApi('/repos/' + owner + '/' + repo + '/contents/' + path.split('/').map(encodeURIComponent).join('/'), 'PUT', payload);
+      done++;
+      out.innerHTML = '<p>' + done + ' / ' + files.length + ' 个文件…</p>';
+    }
+    p.repo = owner + '/' + repo;
+    save();
+    out.innerHTML = '<div class="okmsg">✓ 已上传到 GitHub：<a href="https://github.com/' + owner + '/' + repo + '" target="_blank" rel="noopener" style="color:var(--ink);text-decoration:underline">' + owner + '/' + repo + '</a></div>';
+    toast('已上传 ' + done + ' 个文件到 GitHub');
+  }catch(e){
+    out.innerHTML = '<div class="err">上传失败：' + esc(e.message || e) + '</div>';
+  }finally{
+    btn.disabled = false; btn.textContent = '上传';
+  }
+};
+
+/* ============================================================
+   底部工具
+   ============================================================ */
+/* 签名 */
+function renderSign(){
+  const p = proj(), has = !!ST.signed[p.id];
+  $('#signBody').innerHTML = has
+    ? '<div class="okmsg">✓ 已签名：app.keystore（在工作区根目录）</div>'
+    : '<p>这个项目还没有签名。</p><p>点「生成签名」会加上 <b>app.keystore</b>。</p>';
+  $('#signDo').textContent = has ? '重新签名' : '生成签名';
+}
+$('#signDo').onclick = ()=>{
+  const p = proj();
+  ST.signed[p.id] = true;
+  if(!p.files.find(f=> f.name === 'app.keystore')){
+    p.files.push({ id: uid('f'), name:'app.keystore', type:'file', parent:null,
+      content:'# 天河开发者 签名文件\nalias: tianhe\nowner: ' + (ST.gh ? ST.gh.login : '本地') + '\n' });
+  }
+  save(); renderTree(); renderSign();
+  toast('已生成签名 app.keystore');
+};
+
+/* +代码 */
+$('#codeOk').onclick = ()=>{
+  const base = $('#codeName').value.trim();
+  const ty = $('#codeType').value;
+  const err = $('#codeErr');
+  err.textContent = '';
+  if(!base){ err.textContent = '先填个文件名'; return; }
+  if(/[\\/:*?"<>|]/.test(base)){ err.textContent = '文件名不能有 \\ / : * ? " < > |'; return; }
+  const name = base + '.' + ty;
+  if(proj().files.some(f=> f.name === name)){ err.textContent = '已经有同名文件了'; return; }
+  const cls = base.replace(/[^A-Za-z0-9]/g, '') || 'Main';
+  const starter = {
+    java: 'public class ' + cls + ' {\n    public static void main(String[] args) {\n        System.out.println("天河开发者");\n    }\n}\n',
+    py: '# ' + name + '\nprint("天河开发者")\n',
+    js: '// ' + name + '\nconsole.log("天河开发者");\n',
+    c: '#include <stdio.h>\n\nint main(void) {\n    printf("天河开发者\\n");\n    return 0;\n}\n'
+  }[ty] || '';
+  const id = uid('f');
+  proj().files.push({ id, name, type:'file', parent: curDir, content: starter });
+  save(); renderTree(); selFile = id; renderEditor();
+  $('#mCode').classList.remove('on'); $('#codeName').value = '';
+  toast('已创建 ' + name);
+};
+
+/* +模板 */
+const TEMPLATES = [
+  { id:'apk', nm:'Android 应用（.apk）', sub:'.apk · MainActivity.java · AndroidManifest.xml',
+    files:[
+      { name:'AndroidManifest.xml', content:'<?xml version="1.0" encoding="utf-8"?>\n<manifest xmlns:android="http://schemas.android.com/apk/res/android"\n    package="com.tianhe.app">\n    <application android:label="天河应用">\n        <activity android:name=".MainActivity" />\n    </application>\n</manifest>\n' },
+      { name:'MainActivity.java', content:'package com.tianhe.app;\n\npublic class MainActivity {\n    public static void main(String[] args) {\n        System.out.println("天河开发者 · 你好");\n    }\n}\n' }
+    ]},
+  { id:'mcpack', nm:'Minecraft 资源包（.mcpack）', sub:'manifest.json · pack.mcmeta',
+    files:[
+      { name:'manifest.json', content:'{\n  "format_version": 2,\n  "header": {\n    "name": "天河资源包",\n    "version": [1,0,0],\n    "uuid": "00000000-0000-0000-0000-000000000000"\n  }\n}\n' },
+      { name:'pack.mcmeta', content:'{\n  "pack": {\n    "description": "天河资源包",\n    "pack_format": 15\n  }\n}\n' }
+    ]},
+  { id:'mcaddon', nm:'Minecraft 附加包（.mcaddon）', sub:'行为包 + 资源包',
+    files:[
+      { name:'BP/manifest.json', content:'{\n  "format_version": 2,\n  "header": {\n    "name": "天河行为包",\n    "uuid": "00000000-0000-0000-0000-000000000001"\n  }\n}\n' },
+      { name:'RP/manifest.json', content:'{\n  "format_version": 2,\n  "header": {\n    "name": "天河资源包",\n    "uuid": "00000000-0000-0000-0000-000000000002"\n  }\n}\n' }
+    ]},
+  { id:'py', nm:'Python 脚本', sub:'main.py',
+    files:[ { name:'main.py', content:'# 天河开发者 · Python\nprint("你好，天河")\n' } ]},
+  { id:'web', nm:'网页', sub:'index.html',
+    files:[ { name:'index.html', content:'<!DOCTYPE html>\n<html>\n<head><meta charset="utf-8"><title>天河网页</title></head>\n<body>\n<h1>你好，天河</h1>\n</body>\n</html>\n' } ]}
+];
+$('#tplList').addEventListener('click', e=>{
+  const b = e.target.closest('[data-tpl]');
+  if(!b) return;
+  const t = TEMPLATES.find(x=> x.id === b.dataset.tpl);
+  if(!t) return;
+  const dir = { id: uid('d'), name: t.nm.split('（')[0] + '_模板', type:'dir', parent:null, open:true };
+  proj().files.push(dir);
+  t.files.forEach(f=> proj().files.push({ id: uid('f'), name:f.name, type:'file', parent: dir.id, content:f.content }));
+  save(); renderTree();
+  $('#mTpl').classList.remove('on');
+  toast('已套用模板：' + t.nm);
+});
+
+/* 打包 */
+$('#packExt').addEventListener('click', e=>{
+  const b = e.target.closest('[data-ext]');
+  if(!b) return;
+  packExtNow = b.dataset.ext;
+  $$('#packExt button').forEach(x=> x.classList.toggle('on', x===b));
+  $('#packOut').innerHTML = '';
+});
+$('#packDo').onclick = ()=>{
+  const p = proj();
+  const out = $('#packOut');
+  if(!p.files.length){ out.innerHTML = '<div class="err">工作区是空的，先加文件。</div>'; return; }
+  if(packExtNow === '.apk' && !ST.signed[p.id]){
+    out.innerHTML = '<div class="err">还没签名：先点「+ 签名」再来打包 .apk。</div>'; return;
+  }
+  const fname = (p.name || 'project') + packExtNow;
+  out.innerHTML = '<div class="okmsg">✓ 打包完成：' + esc(fname) + '</div>'
+    + '<p style="margin-top:10px"><button class="tb" id="dlProj" style="border:1.5px solid var(--line2);padding:9px 14px">下载项目文件</button></p>';
+  const btn = $('#dlProj');
+  if(btn) btn.onclick = ()=>{
+    const blob = new Blob([JSON.stringify({ name: p.name, ext: packExtNow, files: p.files }, null, 2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = fname + '.json'; a.click();
+    setTimeout(()=> URL.revokeObjectURL(a.href), 3000);
+  };
+};
+
+/* 底部按钮绑定 */
+document.querySelector('.tools').addEventListener('click', e=>{
+  const b = e.target.closest('[data-tool]');
+  if(!b) return;
+  const t = b.dataset.tool;
+  if(t === 'sign'){ renderSign(); $('#mSign').classList.add('on'); return; }
+  if(t === 'code'){ $('#codeErr').textContent = ''; $('#mCode').classList.add('on'); return; }
+  if(t === 'file'){
+    const nm = prompt('文件名（带扩展名）');
+    if(!nm) return;
+    proj().files.push({ id: uid('f'), name: nm.trim().slice(0,40), type:'file', parent: curDir, content:'' });
+    save(); renderTree(); toast('已创建文件');
+    return;
+  }
+  if(t === 'dir'){
+    const nm = prompt('文件夹名字');
+    if(!nm) return;
+    proj().files.push({ id: uid('d'), name: nm.trim().slice(0,40), type:'dir', parent: curDir, open:true });
+    save(); renderTree(); toast('已创建文件夹');
+    return;
+  }
+  if(t === 'pack'){ $('#packOut').innerHTML = ''; $('#mPack').classList.add('on'); return; }
+  if(t === 'tpl'){
+    $('#tplList').innerHTML = '<div class="tpl">' + TEMPLATES.map(x=>
+      `<button data-tpl="${x.id}">${esc(x.nm)}<small>${esc(x.sub)}</small></button>`
+    ).join('') + '</div>';
+    $('#mTpl').classList.add('on');
+    return;
+  }
+});
+
+/* ============================================================
+   GitHub 登录（和论坛同一套：令牌验证）
+   ============================================================ */
+function renderGh(){
+  const btn = $('#ghBtn'), g = ST.gh;
+  if(g && g.login){
+    btn.innerHTML = '<span class="gh-on"><img src="' + esc(g.avatar || '') + '" alt="">@' + esc(g.login) + '</span>';
+  }else{
+    btn.textContent = 'GitHub 登录';
+  }
+}
+$('#ghBtn').onclick = ()=>{
+  if(ST.gh && ST.gh.login){
+    if(!confirm('退出 GitHub 登录？')) return;
+    ST.gh = null; save(); renderGh(); toast('已退出登录');
+    return;
+  }
+  $('#ghTok').value = ''; $('#ghErr').textContent = '';
+  $('#mGh').classList.add('on');
+};
+$('#ghDo').onclick = async ()=>{
+  const tok = $('#ghTok').value.trim();
+  const err = $('#ghErr');
+  err.textContent = '';
+  if(!tok){ err.textContent = '先把令牌粘贴进来'; return; }
+  if(!/^(ghp_|github_pat_|gho_|ghu_)/.test(tok)){ err.textContent = '这不像 GitHub 令牌（应以 ghp_ 开头）'; return; }
+  const btn = $('#ghDo');
+  btn.disabled = true; btn.textContent = '验证中…';
+  try{
+    const r = await fetch('https://api.github.com/user', {
+      headers: { 'Authorization': 'Bearer ' + tok, 'Accept': 'application/vnd.github+json' }
+    });
+    if(r.status === 401) throw new Error('令牌无效或已过期');
+    if(!r.ok) throw new Error('GitHub 返回 ' + r.status);
+    const u = await r.json();
+    ST.gh = { login: u.login, avatar: u.avatar_url || '', token: tok };
+    save(); renderGh();
+    $('#mGh').classList.remove('on');
+    toast('已登录 GitHub @' + u.login);
+  }catch(e){
+    err.textContent = '登录失败：' + (e.message || e);
+  }finally{
+    btn.disabled = false; btn.textContent = '验证并登录';
+  }
+};
+
+/* ============================================================
+   弹窗：× / 取消 / 点遮罩 / ESC
+   ============================================================ */
+$$('.mask').forEach(m=>{
+  m.addEventListener('click', e=>{ if(e.target === m) m.classList.remove('on'); });
+  m.querySelectorAll('[data-close]').forEach(b=> b.onclick = ()=> m.classList.remove('on'));
+});
+document.addEventListener('keydown', e=>{
+  if(e.key === 'Escape') $$('.mask.on').forEach(m=> m.classList.remove('on'));
+});
+
+/* ---- 启动 ---- */
+renderAll();
+renderGh();
+</script>
+</body>
+</html>
