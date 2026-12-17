@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>天河数学批改 · 拍照判对错</title>
+<meta name="theme-color" content="#ededed">
+<style>
+:root{
+  --bg:#f3f4f6; --card:#fff; --ink:#14171c; --ink2:#3d434e; --muted:#8a9099;
+  --line:#dcdfe4; --green:#1f7a4f; --green-l:#e7f6ee; --red:#c0392b; --red-l:#fdeceb;
+  --amber:#b26a00; --amber-l:#fff4e0;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6;
+}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 60px}
+header{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
+header .logo{width:38px;height:38px;border-radius:9px;background:#15181d;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+header h1{font-size:18px;font-weight:800;letter-spacing:.5px}
+header p{font-size:11.5px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{font-size:13.5px;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.card h2 .n{width:20px;height:20px;border-radius:5px;background:var(--green);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.hint{font-size:12px;color:var(--muted);line-height:1.75}
+.pick{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{
+  background:var(--green);color:#fff;font-weight:700;border:none;border-radius:8px;
+  padding:10px 16px;font-size:13.5px;cursor:pointer;font-family:inherit;
+}
+.btn:disabled{opacity:.5}
+.btn.ghost{background:#eef0f3;color:var(--ink)}
+.btn.ghost:hover{background:#e3e6ea}
+input[type=file]{display:none}
+.thumb{margin-top:10px;position:relative;display:none}
+.thumb.on{display:block}
+.thumb img{width:100%;border-radius:8px;border:1px solid var(--line);display:block;max-height:280px;object-fit:contain;background:#fafafa}
+textarea{
+  width:100%;min-height:170px;margin-top:10px;border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;font-size:13.5px;line-height:1.9;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;
+}
+textarea:focus{outline:none;border-color:var(--ink)}
+.msg{font-size:12.5px;margin-top:8px;color:var(--muted)}
+.msg.err{color:var(--red)}
+.msg.ok{color:var(--green)}
+/* 结果 */
+.stat{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.pill{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.g{background:var(--green-l);color:var(--green)}
+.pill.r{background:var(--red-l);color:var(--red)}
+.pill.a{background:var(--amber-l);color:var(--amber)}
+.row{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.row.ok{border-color:#bfe3cf;background:#f6fcf9}
+.row.bad{border-color:#f0c4bf;background:#fef8f7}
+.row.warn{border-color:#f0d9ad;background:#fffbf2}
+.row .top{display:flex;align-items:baseline;gap:8px}
+.row .no{font-weight:800;color:var(--muted);font-size:12px;min-width:26px}
+.row .expr{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;font-weight:600;word-break:break-all}
+.row .tag{margin-left:auto;font-weight:800;font-size:13px}
+.row.ok .tag{color:var(--green)}
+.row.bad .tag{color:var(--red)}
+.row.warn .tag{color:var(--amber)}
+.row .detail{font-size:12.5px;color:var(--ink2);margin-top:4px}
+.row .detail b{color:var(--red)}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:18px 0}
+kbd{background:#eef0f3;border-radius:4px;padding:1px 5px;font-size:11px;font-family:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">数</div>
+    <div>
+      <h1>天河数学批改</h1>
+      <p>拍照识别 · 自动计算 · 只判对错不判分</p>
+    </div>
+  </header>
+
+  <div class="card">
+    <h2><span class="n">1</span> 上传作业照片</h2>
+    <p class="hint">拍清楚一点：一行一题，写成 <kbd>3/4 ÷ 2/3 = 9/8</kbd> 这种带等号的样子。<br>没有照片也可以直接在下面输入。</p>
+    <div class="pick">
+      <label class="btn" for="pic">📷 选择照片</label>
+      <input type="file" id="pic" accept="image/*">
+      <button class="btn ghost" id="ocrBtn" disabled>识别照片文字</button>
+      <button class="btn ghost" id="demoBtn">填入示例</button>
+    </div>
+    <div class="thumb" id="thumb"><img id="preview" alt="作业照片"></div>
+    <div class="msg" id="ocrMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">2</span> 识别出的算式（可修改）</h2>
+    <p class="hint">识别难免有错，比如把 ÷ 看成 +，改一下再批改就行。每行一题，格式：<b>算式 = 你的答案</b></p>
+    <textarea id="txt" placeholder="1. 3/4 ÷ 2/3 = 9/8&#10;2. 12 × 5/6 = 10&#10;3. 5/8 + 1/4 = 7/8"></textarea>
+    <div class="pick">
+      <button class="btn" id="judgeBtn">开始批改</button>
+      <button class="btn ghost" id="clearBtn">清空</button>
+    </div>
+    <div class="msg" id="judgeMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">3</span> 批改结果</h2>
+    <div id="result"><div class="empty">还没有批改，先在上面输入算式吧</div></div>
+  </div>
+
+  <div class="card">
+    <h2>说明</h2>
+    <p class="hint">
+      · 支持整数、小数、分数：<b>+ − × ÷</b>（乘除也认 * / 和 &times; &divide;）、括号、混合运算<br>
+      · 只判断「等号右边的答案对不对」，<b>打 ✅ / ❌ / ⚠️，不打分</b><br>
+      · ⚠️ 表示这行没看懂（识别错或格式不对），改完再批一次<br>
+      · 运算顺序按小学生的规则：先乘除后加减，有括号先算括号
+    </p>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   1. 分数运算（精确有理数）
+   ============================================================ */
+function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ var t=a%b; a=b; b=t; } return a||1; }
+function Frac(n,d){
+  if(d===undefined) d=1;
+  if(d===0) throw new Error('除数为 0');
+  if(d<0){ n=-n; d=-d; }
+  var g=gcd(n,d); this.n=n/g; this.d=d/g;
+}
+Frac.prototype.add=function(o){ return new Frac(this.n*o.d+o.n*this.d, this.d*o.d); };
+Frac.prototype.sub=function(o){ return new Frac(this.n*o.d-o.n*this.d, this.d*o.d); };
+Frac.prototype.mul=function(o){ return new Frac(this.n*o.n, this.d*o.d); };
+Frac.prototype.div=function(o){ if(o.n===0) throw new Error('除数为 0'); return new Frac(this.n*o.d, this.d*o.n); };
+Frac.prototype.eq=function(o){ return this.n===o.n && this.d===o.d; };
+Frac.prototype.toStr=function(){
+  if(this.d===1) return String(this.n);
+  return this.n + '/' + this.d;
+};
+Frac.prototype.toDecimal=function(){
+  if(this.d===1) return String(this.n);
+  var v=this.n/this.d;
+  return String(Math.round(v*1e9)/1e9);
+};
+
+/* ============================================================
+   2. 算式解析器（递归下降，先乘除后加减，支持括号与负号）
+      value: true 返回 Frac，false 返回 {ok,err}
+   ============================================================ */
+function tokenize(s){
+  var i=0, out=[], c;
+  s = String(s||'')
+    .replace(/\u00D7/g,'*').replace(/\u00F7/g,'÷')
+    .replace(/[＋]/g,'+').replace(/[－—–]/g,'-')
+    .replace(/[（]/g,'(').replace(/[）]/g,')')
+    .replace(/[×✕✖]/g,'*').replace(/[÷➗]/g,'÷')
+    .replace(/[＝]/g,'=').replace(/，/g,' ').replace(/。/g,'.');
+  while(i<s.length){
+    c=s[i];
+    if(/\s/.test(c)){ i++; continue; }
+    if(/[0-9]/.test(c) || (c==='.' && /[0-9]/.test(s[i+1]||''))){
+      var j=i; var dot=false;
+      while(j<s.length && (/[0-9]/.test(s[j]) || (s[j]==='.' && !dot))){ if(s[j]==='.') dot=true; j++; }
+      out.push({t:'num', v:s.slice(i,j)}); i=j; continue;
+    }
+    if('+-*/()'.indexOf(c)>=0 || c==='÷'){ out.push({t:c}); i++; continue; }
+    return null; // 出现不认识的字符
+  }
+  return out;
+}
+
+function parseArith(str){
+  var tk = tokenize(str);
+  if(!tk || !tk.length) return null;
+  var pos=0;
+  function peek(){ return tk[pos]; }
+  function eat(t){ if(tk[pos] && tk[pos].t===t){ pos++; return true; } return false; }
+
+  function parseExpr(){
+    var v=parseTerm();
+    while(peek() && (peek().t==='+' || peek().t==='-')){
+      var op=tk[pos++].t;
+      var r=parseTerm();
+      v = (op==='+') ? v.add(r) : v.sub(r);
+    }
+    return v;
+  }
+  function parseTerm(){
+    var v=parseFactor();
+    while(peek() && (peek().t==='*' || peek().t==='/' || peek().t==='÷')){
+      var op=tk[pos++].t;
+      var r=parseFactor();
+      if(op==='*'){ v=v.mul(r); } else { if(r.n===0) throw new Error('除数为 0'); v=v.div(r); }
+    }
+    return v;
+  }
+  function mkNum(sv){
+    if(sv.indexOf('.')>=0){
+      var parts=sv.split('.');
+      var f=parts[1]||'';
+      var d=Math.pow(10,f.length);
+      return new Frac(parseInt(parts[0]||'0',10)*d + (f? parseInt(f,10):0), d);
+    }
+    return new Frac(parseInt(sv,10), 1);
+  }
+  function parseFactor(){
+    if(eat('-')) return new Frac(0,1).sub(parseFactor());
+    if(eat('+')) return parseFactor();
+    if(eat('(')){
+      var v=parseExpr();
+      if(!eat(')')) throw new Error('括号不配对');
+      return v;
+    }
+    var t=peek();
+    if(t && t.t==='num'){
+      pos++;
+      // “紧绑分数”：数字 / 数字 合成一个整体，例如 3/4、0.5/2
+      if(tk[pos] && tk[pos].t==='/' && tk[pos+1] && tk[pos+1].t==='num'){
+        pos++; var denT=tk[pos++];
+        var numV = mkNum(t.v), denV = mkNum(denT.v);
+        if(denV.n===0) throw new Error('分母为 0');
+        var res = numV.div(denV);
+        // 紧绑分数后面如果还有“/ 数字”，交给 parseTerm 继续处理
+        return res;
+      }
+      // 把 "3/4" 交给 parseTerm 处理：这里只返回分子，后面遇到 '/' 会继续
+      return mkNum(t.v);
+    }
+    throw new Error('看不懂这里');
+  }
+
+  try{
+    var v=parseExpr();
+    if(pos!==tk.length) throw new Error('多余的符号');
+    return v;
+  }catch(e){ return null; }
+}
+
+/* ============================================================
+   3. 每行处理：拆成「算式 = 学生答案」
+   ============================================================ */
+function cleanLine(raw){
+  var s = String(raw||'').trim();
+  // 去掉开头的题号：1. / 1、/ (1) / ① / 第1题
+  s = s.replace(/^\s*(?:第\s*\d+\s*题|\(?\d+\)?\s*[\.、:：\)]|[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳])\s*/, '');
+  s = s.replace(/\s+/g,' ');
+  s = s.replace(/[。；;]+$/,'').trim();
+  s = s.replace(/\s*=\s*/g,'=');
+  return s;
+}
+
+function judgeLine(raw, idx){
+  var line = cleanLine(raw);
+  var item = { no: idx, raw: line, ok: false, status: 'warn', expr: '', you: '', answer: '', note: '' };
+  if(!line) return null;
+
+  var parts = line.split('=');
+  var left = parts[0];
+  var right = parts.length>1 ? parts.slice(1).join('=') : '';
+
+  var lv = parseArith(left);
+  if(!lv){
+    item.expr = line;
+    item.note = '算式没看懂（可能是识别错了，改一下再试）';
+    return item;
+  }
+  item.expr = left;
+  item.answer = lv.toStr();
+
+  if(!right){
+    item.status = 'warn';
+    item.note = '这行没有写答案，算出来是 ' + lv.toStr() + (lv.d!==1 ? '（≈' + lv.toDecimal() + '）' : '');
+    return item;
+  }
+
+  var rv = parseArith(right);
+  item.you = right;
+  if(!rv){
+    item.status = 'warn';
+    item.note = '答案那一半没看懂：' + right;
+    return item;
+  }
+
+  if(lv.eq(rv)){
+    item.ok = true; item.status = 'ok';
+    item.note = lv.d!==1 && String(right).indexOf('.')>=0 ? '（小数和分数等价）' : '';
+  } else {
+    item.status = 'bad';
+    item.note = '正确答案：' + lv.toStr() + (lv.d!==1 ? '（≈' + lv.toDecimal() + '）' : '');
+  }
+  return item;
+}
+
+function judgeText(text){
+  var lines = String(text||'').split(/\r?\n/);
+  var out = [], n = 0;
+  lines.forEach(function(l){
+    var s = cleanLine(l);
+    if(!s) return;
+    // 纯文字行跳过（比如 "答：" "姓名："）
+    if(!/[0-9]/.test(s)) return;
+    var it = judgeLine(l, ++n);
+    if(it) out.push(it);
+  });
+  return out;
+}
+
+/* ============================================================
+   4. 页面
+   ============================================================ */
+var $ = function(id){ return document.getElementById(id); };
+
+function renderResult(list){
+  var box = $('result');
+  if(!list.length){
+    box.innerHTML = '<div class="empty">没读到算式，检查一下输入格式</div>';
+    return;
+  }
+  var okN=0, badN=0, warnN=0;
+  list.forEach(function(it){ if(it.status==='ok') okN++; else if(it.status==='bad') badN++; else warnN++; });
+
+  var html = '<div class="stat">' +
+    '<span class="pill g">✅ 对 ' + okN + ' 题</span>' +
+    '<span class="pill r">❌ 错 ' + badN + ' 题</span>' +
+    (warnN ? '<span class="pill a">⚠️ 没看懂 ' + warnN + ' 题</span>' : '') +
+    '</div>';
+
+  html += list.map(function(it){
+    var tag = it.status==='ok' ? '✅ 对' : (it.status==='bad' ? '❌ 错' : '⚠️ 没看懂');
+    var top = '<div class="top"><span class="no">' + it.no + '.</span>' +
+      '<span class="expr">' + esc(it.expr + (it.you ? ' = ' + it.you : '')) + '</span>' +
+      '<span class="tag">' + tag + '</span></div>';
+    var det = '';
+    if(it.status==='bad'){
+      det = '<div class="detail">你写的：' + esc(it.you) + ' → <b>正确答案：' + esc(it.answer) + '</b></div>';
+    } else if(it.status==='warn' && it.note){
+      det = '<div class="detail">' + esc(it.note) + '</div>';
+    } else if(it.note){
+      det = '<div class="detail">' + esc(it.note) + '</div>';
+    }
+    return '<div class="row ' + it.status + '">' + top + det + '</div>';
+  }).join('');
+
+  box.innerHTML = html;
+}
+
+function esc(s){
+  return String(s==null?'':s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+
+$('judgeBtn').onclick = function(){
+  var list = judgeText($('txt').value);
+  var msg = $('judgeMsg');
+  if(!list.length){
+    msg.className = 'msg err'; msg.textContent = '没有读到算式，先写一行试试：3/4 ÷ 2/3 = 9/8';
+    renderResult([]);
+    return;
+  }
+  msg.className = 'msg ok';
+  msg.textContent = '批改完了，共 ' + list.length + ' 题';
+  renderResult(list);
+};
+
+$('clearBtn').onclick = function(){
+  $('txt').value = ''; $('judgeMsg').textContent = '';
+  $('result').innerHTML = '<div class="empty">还没有批改，先在上面输入算式吧</div>';
+  $('thumb').classList.remove('on'); $('preview').removeAttribute('src');
+  $('ocrBtn').disabled = true; $('ocrMsg').textContent = ''; $('pic').value = '';
+};
+
+$('demoBtn').onclick = function(){
+  $('txt').value = [
+    '1. 3/4 ÷ 2/3 = 9/8',
+    '2. 12 × 5/6 = 10',
+    '3. 5/8 + 1/4 = 7/8',
+    '4. 2/5 ÷ 4 = 1/10',
+    '5. (1/2 + 1/3) × 6 = 5',
+    '6. 3/4 ÷ 2/3 = 8/9'
+  ].join('\n');
+  $('judgeMsg').textContent = '';
+};
+
+/* ---------- 拍照识别（tesseract.js 懒加载）----------- */
+var pickedFile = null, pickedURL = '';
+
+$('pic').onchange = function(){
+  var f = this.files && this.files[0];
+  if(!f) return;
+  pickedFile = f;
+  if(pickedURL) URL.revokeObjectURL(pickedURL);
+  pickedURL = URL.createObjectURL(f);
+  $('preview').src = pickedURL;
+  $('thumb').classList.add('on');
+  $('ocrBtn').disabled = false;
+  $('ocrMsg').className = 'msg';
+  $('ocrMsg').textContent = '已选照片，点「识别照片文字」';
+};
+
+function loadScript(src){
+  return new Promise(function(res, rej){
+    var s = document.createElement('script');
+    s.src = src; s.onload = res;
+    s.onerror = function(){ rej(new Error('脚本加载失败')); };
+    document.head.appendChild(s);
+  });
+}
+
+$('ocrBtn').onclick = async function(){
+  if(!pickedFile) return;
+  var msg = $('ocrMsg'), btn = this;
+  msg.className = 'msg'; msg.textContent = '正在加载识别引擎（第一次要等几秒）…';
+  btn.disabled = true;
+  try{
+    if(!window.Tesseract){
+      await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js');
+    }
+    var worker = await Tesseract.createWorker('eng', 1, {
+      logger: function(m){
+        if(m && m.status === 'recognizing text'){
+          msg.textContent = '识别中 ' + Math.round((m.progress||0)*100) + '%';
+        }
+      }
+    });
+    var res = await worker.recognize(pickedFile);
+    await worker.terminate();
+    var text = (res && res.data && res.data.text) || '';
+    text = text
+      .replace(/\u00D7/g,'×').replace(/\u00F7/g,'÷')
+      .replace(/[—–]/g,'-')
+      .split(/\r?\n/)
+      .map(function(l){ return l.trim(); })
+      .filter(function(l){ return /[0-9]/.test(l) && /[=+\-*/×÷()]/.test(l); })
+      .join('\n');
+    if(!text){
+      msg.className = 'msg err';
+      msg.textContent = '没识别到算式，换个角度重拍或用下面的输入框直接敲';
+    } else {
+      // 识别结果放进输入框，用户可以改
+      $('txt').value = ($('txt').value ? $('txt').value + '\n' : '') + text;
+      msg.className = 'msg ok';
+      msg.textContent = '识别好了，核对一下有没有把 ÷ 看成 + 之类的，再点「开始批改」';
+    }
+  }catch(e){
+    msg.className = 'msg err';
+    msg.textContent = '识别失败：' + (e.message||e) + '（可能是网络加载不了识别引擎，直接手敲也行）';
+  }finally{
+    btn.disabled = false;
+  }
+};
+
+/* 暴露给测试用 */
+window.MathGrader = { Frac:Frac, parseArith:parseArith, cleanLine:cleanLine, judgeLine:judgeLine, judgeText:judgeText };
+</script>
+</body>
+</html>
